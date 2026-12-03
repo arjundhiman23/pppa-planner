@@ -42,6 +42,9 @@ drop policy if exists "own settings" on public.user_settings;
 create policy "own settings" on public.user_settings
   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
+-- Newer Supabase projects don't expose new tables to the API automatically
+grant select, insert, update, delete on public.plan_items, public.user_settings to service_role, authenticated;
+
 -- If you created the tables before the approval assistant existed, these bring them up to date (safe to re-run)
 alter table public.plan_items add column if not exists needs_approval boolean not null default false;
 alter table public.plan_items add column if not exists notes text;
