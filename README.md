@@ -50,7 +50,7 @@ src/data/courses.js     ← the course catalogue (edit here if the plan changes)
 src/components/         ← Planner, Library, Sheets, Ring, cards
 server/app.js           ← Express API (auth via Supabase JWT, service-role DB access)
 server/index.js         ← standalone server for Render/local
-api/index.js            ← Vercel entry
+api/[...path].js        ← Vercel entry (catch-all for /api/*)
 supabase/schema.sql     ← tables + row-level security
 ```
 
