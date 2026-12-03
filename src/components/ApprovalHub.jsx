@@ -32,7 +32,7 @@ function buildPppaEmail(items, settings) {
 
   const qs = [];
   if (external.length) {
-    qs.push(`Additional electives from other programmes: I would like to include ${external.map((i) => `"${i.name}" (${i.credits} ECTS)`).join(' and ')} as additional elective${external.length > 1 ? 's' : ''}. Could you confirm ${external.length > 1 ? 'they are' : 'it is'} eligible (graded out of 30) and not considered too similar to any compulsory or elective PPPA course?`);
+    qs.push(`Additional electives from other programmes: I would like to include ${external.map((i) => `"${i.name}" (${i.credits} ECTS)`).join(' and ')} as ${external.length > 1 ? 'additional electives' : 'an additional elective'}. Could you confirm ${external.length > 1 ? 'they are' : 'it is'} eligible (graded out of 30) and not considered too similar to any compulsory or elective PPPA course?`);
   }
   if (doubleGroup.length) {
     const g = doubleGroup.map((i) => {
