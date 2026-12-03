@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { CATEGORIES, COURSE_BY_ID, CUSTOM_TYPES, STATUSES, TERMS } from '../data/courses.js';
+import { ACTIVITY_ROUTES, PROCEDURES } from '../data/procedures.js';
+import { StepList, itemRoute } from './ApprovalHub.jsx';
 
 export function Modal({ onClose, children, title }) {
   return (
@@ -76,6 +78,13 @@ export function CourseSheet({ item, onClose, onSave, onRemove }) {
         <Seg value={d.status} onChange={(v) => set({ status: v })} options={Object.entries(STATUSES).map(([k, s]) => [k, `${s.emoji} ${s.label}`])} />
       </div>
 
+      {itemRoute(d) !== 'pppa' && (
+        <div className="field">
+          <span>{PROCEDURES[itemRoute(d)].emoji} How to get it approved · <i>{PROCEDURES[itemRoute(d)].approver}</i></span>
+          <StepList compact item={d} onToggle={(_it, sid) => set({ steps: (d.steps || []).includes(sid) ? d.steps.filter((x) => x !== sid) : [...(d.steps || []), sid] })} />
+        </div>
+      )}
+
       <label className="check approve-toggle">
         <input type="checkbox" checked={Boolean(d.needs_approval)} onChange={(e) => set({ needs_approval: e.target.checked })} />
         ⏳ Still waiting for approval / confirmation
@@ -109,6 +118,7 @@ export function CustomSheet({ type, onClose, onAdd }) {
   const [credits, setCredits] = useState(t.defaultCredits);
   const [category, setCategory] = useState(type === 'activity' ? 'skills' : 'politics');
   const [year, setYear] = useState(2);
+  const [route, setRoute] = useState(type === 'activity' ? 'lab' : 'external');
   const presets = type === 'activity'
     ? ['Curricular internship', 'Italian language (A2)', 'French language (B2)', 'Laboratory', 'Summer school', 'Work experience', 'ICDL computer certificate']
     : [];
@@ -134,11 +144,19 @@ export function CustomSheet({ type, onClose, onAdd }) {
           </select>
         </label>
       </div>
+      {type === 'activity' && (
+        <label className="field"><span>What kind of activity?</span>
+          <select value={route} onChange={(e) => setRoute(e.target.value)}>
+            {ACTIVITY_ROUTES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+        </label>
+      )}
       <div className="field"><span>Academic year</span>
         <Seg value={year} onChange={setYear} options={[[1, 'Year 1'], [2, 'Year 2']]} />
       </div>
+      <p className="muted small">The Approval assistant 🧭 will show you the exact steps for this one.</p>
       <div className="modal-actions">
-        <button className="btn-primary" disabled={!name.trim() || !(credits >= 1)} onClick={() => onAdd({ name: name.trim(), credits, category, year, kind: type })}>
+        <button className="btn-primary" disabled={!name.trim() || !(credits >= 1)} onClick={() => onAdd({ name: name.trim(), credits, category, year, kind: type, route, steps: [], needs_approval: type === 'free' })}>
           Add to my plan
         </button>
       </div>
@@ -152,7 +170,10 @@ export function SettingsSheet({ settings, onClose, onSave, onLogout, email }) {
     <Modal onClose={onClose} title="Settings">
       {email && <p className="muted small">Logged in as {email}</p>}
       <label className="field"><span>Your name</span>
-        <input value={s.display_name || ''} onChange={(e) => setS({ ...s, display_name: e.target.value })} placeholder="What should we call you?" />
+        <input value={s.display_name || ''} onChange={(e) => setS({ ...s, display_name: e.target.value })} placeholder="Full name (also signs your emails)" />
+      </label>
+      <label className="field"><span>Student ID (matricola) — used in the email drafts</span>
+        <input value={s.student_number || ''} onChange={(e) => setS({ ...s, student_number: e.target.value })} placeholder="e.g. 12345678" />
       </label>
       <div className="row2">
         <label className="field"><span>Scholarship minimum / year</span>

@@ -73,13 +73,13 @@ export const TERMS = [
 // Courses from other programmes she is already considering (from her research).
 // kind 'free' = counts toward the 12 additional-elective credits; 'activity' = toward the 6 other-activity credits.
 export const EXTRAS = [
-  { id: 'phil-cog-neuro', name: 'Philosophy of Cognitive Neuroscience', credits: 6, kind: 'free', category: 'philosophy', term: 2, needs_approval: true,
+  { id: 'phil-cog-neuro', name: 'Philosophy of Cognitive Neuroscience', credits: 6, kind: 'free', route: 'external', category: 'philosophy', term: 2, needs_approval: true,
     note: 'Human-Centered AI programme · graded /30 · 2nd semester · needs PPPA approval as an additional elective' },
-  { id: 'italian-a2', name: 'Italian Language A2 (SLAM)', credits: 3, kind: 'activity', category: 'skills', term: 2,
+  { id: 'italian-a2', name: 'Italian Language A2 (SLAM)', credits: 3, kind: 'activity', route: 'italian', category: 'skills', term: 2,
     note: 'Entry test can only be taken ONCE. If not passed: 60h course in T2, 75% attendance' },
-  { id: 'art-crime-lab', name: 'Art, Culture and Organized Crime (lab)', credits: 3, kind: 'activity', category: 'diversity', term: 2,
+  { id: 'art-crime-lab', name: 'Art, Culture and Organized Crime (lab)', credits: 3, kind: 'activity', route: 'lab', category: 'diversity', term: 2,
     note: 'Laboratory · 20h · in Italian · pass/fail · compulsory attendance' },
-  { id: 'visual-sociology', name: 'Visual Sociology Lab', credits: 3, kind: 'activity', category: 'diversity', needs_approval: true,
+  { id: 'visual-sociology', name: 'Visual Sociology Lab', credits: 3, kind: 'activity', route: 'lab', category: 'diversity', needs_approval: true,
     note: 'Not confirmed for 2026/27 yet — check hours, ECTS and pass/fail before counting it' },
 ];
 

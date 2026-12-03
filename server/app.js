@@ -11,6 +11,7 @@ const db = SUPABASE_URL && SERVICE_KEY
 
 const KINDS = ['compulsory', 'lab', 'choice', 'thesis', 'free', 'activity'];
 const STATUSES = ['planned', 'attending', 'passed'];
+const ROUTES = ['pppa', 'external', 'lab', 'italian', 'internship', 'recognition'];
 
 function cleanItem(raw, userId) {
   const int = (v) => (v === null || v === undefined || v === '' ? null : Number.parseInt(v, 10));
@@ -29,6 +30,8 @@ function cleanItem(raw, userId) {
     laude: Boolean(raw.laude),
     needs_approval: Boolean(raw.needs_approval),
     notes: raw.notes ? String(raw.notes).slice(0, 2000) : null,
+    route: ROUTES.includes(raw.route) ? raw.route : null,
+    steps: Array.isArray(raw.steps) ? raw.steps.slice(0, 30).map((s) => String(s).slice(0, 40)) : [],
     updated_at: new Date().toISOString(),
   };
   if (!item.item_id || !item.name) throw new Error('item_id and name are required');
@@ -96,6 +99,7 @@ export function createApp() {
     const row = {
       user_id: req.user.id,
       display_name: req.body.display_name ? String(req.body.display_name).slice(0, 60) : null,
+      student_number: req.body.student_number ? String(req.body.student_number).slice(0, 20) : null,
       min_credits: n(req.body.min_credits, 30),
       goal_credits: n(req.body.goal_credits, 35),
       updated_at: new Date().toISOString(),

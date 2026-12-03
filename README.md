@@ -14,13 +14,14 @@ and tick off every graduation requirement.
 - Status per course: Planned → Attending → Passed, with grade /30 (+ lode) and weighted average
 - Scholarship ring per year that counts **passed** credits. The minimum and goal can be changed in ⚙️ Settings
 - "⏳ needs approval" flag + notes per course, graduation checklist, key-dates countdown
+- **🧭 Approval assistant:** step-by-step checklists for each kind of course (other-programme elective, lab, Italian A2, internship, work/summer school), one ready-to-send email to pppa@unimi.it written from her plan, teacher emails, a study-plan submission guide (2–26 Feb 2027) and who to contact
 - Confetti when an exam is passed and when the yearly scholarship target is reached 🎉
 - Works on phone (long-press to drag, or tap a card to edit)
 
 Without Supabase keys it runs in **demo mode** (saved in the browser), which is handy for trying it out.
 
 ## 1. Supabase setup (once)
-1. Open your Supabase project → **SQL Editor** → paste `supabase/schema.sql` → **Run**.
+1. Open your Supabase project → **SQL Editor** → paste `supabase/schema.sql` → **Run**. (Safe to re-run after updates: it adds any new columns.)
 2. **Authentication → URL Configuration**: set *Site URL* to your deployed URL (e.g. `https://pppa-planner.vercel.app`) and add it to *Redirect URLs*.
 3. Optional: **Authentication → Providers → Email**. Turn off "Confirm email" if you want sign-up to log her in instantly.
 4. **Project Settings → API**: copy the *Project URL*, the *anon public* key and the *service_role* key.

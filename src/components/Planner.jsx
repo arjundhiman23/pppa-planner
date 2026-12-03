@@ -10,6 +10,7 @@ import Slot from './Slot.jsx';
 import Library from './Library.jsx';
 import { CardFace } from './CourseCard.jsx';
 import { CourseSheet, CustomSheet, Modal, SettingsSheet } from './Sheets.jsx';
+import ApprovalHub, { actionItems, progressOf } from './ApprovalHub.jsx';
 
 const YEARS = [
   { id: 1, label: 'Year 1', sub: '2026 – 27' },
@@ -21,7 +22,7 @@ const newId = () => (crypto.randomUUID ? crypto.randomUUID() : `c${Date.now()}${
 const fromCourse = (c, patch = {}) => ({
   item_id: c.id, course_id: c.id, name: c.name, credits: c.credits, category: c.category,
   kind: c.kind, year: c.year ?? 1, term: c.term ?? null, status: 'planned', grade: null, laude: false,
-  needs_approval: Boolean(c.needs_approval), notes: null, ...patch,
+  needs_approval: Boolean(c.needs_approval), notes: null, route: c.route || null, steps: [], ...patch,
 });
 
 const party = (big) => {
@@ -53,6 +54,7 @@ export default function Planner({ user }) {
   const [dragging, setDragging] = useState(null);
   const [toast, setToast] = useState(null);
   const [conflict, setConflict] = useState(null);
+  const [showHub, setShowHub] = useState(false);
   const toastTimer = useRef();
 
   const say = useCallback((text, tone = 'ok') => {
@@ -144,6 +146,23 @@ export default function Planner({ user }) {
     say('Added! Drag it into a trimester ✨');
   };
 
+  const toggleStep = (item, stepId) => {
+    const cur = items.find((i) => i.item_id === item.item_id) || item;
+    const steps = (cur.steps || []).includes(stepId) ? cur.steps.filter((s) => s !== stepId) : [...(cur.steps || []), stepId];
+    const next = { ...cur, steps };
+    if (progressOf(next).complete && !progressOf(cur).complete) {
+      next.needs_approval = false;
+      party(false);
+      say(`All done for ${cur.name.split(':')[0]}! 🎉`);
+    }
+    save([next]);
+  };
+
+  const markSent = (list) => {
+    save(list.map((i) => ({ ...i, steps: [...new Set([...(i.steps || []), 'pppa-ok'])] })));
+    say('Email sent — now we wait for PPPA 💌');
+  };
+
   const saveSettings = async (s) => {
     setSettings(s);
     setShowSettings(false);
@@ -182,8 +201,9 @@ export default function Planner({ user }) {
   const totalPassed = items.filter((i) => i.status === 'passed').reduce((s, i) => s + i.credits, 0);
   const totalPlanned = items.reduce((s, i) => s + i.credits, 0);
   const ys = stats[year];
+  const pendingCount = actionItems(items).filter((i) => !progressOf(i).complete).length;
   const toGo = Math.max(settings.min_credits - ys.passed, 0);
-  const name = settings.display_name || (user?.email ? user.email.split('@')[0].split(/[._\d]/)[0] : '');
+  const name = (settings.display_name || '').trim().split(/\s+/)[0] || (user?.email ? user.email.split('@')[0].split(/[._\d]/)[0] : '');
   const inSlot = (t) => items.filter((i) => i.year === year && (i.term ?? 0) === t)
     .sort((a, b) => b.credits - a.credits || a.name.localeCompare(b.name));
 
@@ -209,6 +229,10 @@ export default function Planner({ user }) {
             <div className="bar"><motion.div className="bar-fill" animate={{ width: `${Math.min(totalPassed / 120, 1) * 100}%` }} /><motion.div className="bar-plan" animate={{ width: `${Math.min(totalPlanned / 120, 1) * 100}%` }} /></div>
             <span className="small muted">{totalPlanned}/120 planned</span>
           </div>
+          <button className="hub-btn" onClick={() => setShowHub(true)}>
+            🧭 <span>Approvals</span>
+            {pendingCount > 0 && <motion.b key={pendingCount} initial={{ scale: 1.6 }} animate={{ scale: 1 }} className="hub-count">{pendingCount}</motion.b>}
+          </button>
           <button className="icon-btn" onClick={() => setShowSettings(true)} aria-label="Settings">⚙️</button>
         </header>
 
@@ -296,6 +320,11 @@ export default function Planner({ user }) {
         {editing && (
           <CourseSheet key="edit" item={editing} onClose={() => setEditing(null)} onRemove={removeItem}
             onSave={(d) => { save([d]); setEditing(null); if (d.year !== year) setYear(d.year); }} />
+        )}
+        {showHub && (
+          <ApprovalHub key="hub" items={items} settings={settings} onClose={() => setShowHub(false)}
+            onToggleStep={toggleStep} onMarkSent={markSent}
+            onOpenItem={(it) => { setShowHub(false); setEditing(it); }} />
         )}
         {conflict && (
           <Modal key="conflict" onClose={() => setConflict(null)} title="Both look great 😍">

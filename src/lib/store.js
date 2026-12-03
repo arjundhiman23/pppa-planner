@@ -6,7 +6,7 @@ const ANON = import.meta.env.VITE_SUPABASE_ANON_KEY;
 export const supabase = URL && ANON ? createClient(URL, ANON) : null;
 export const DEMO = !supabase;
 
-const DEFAULT_SETTINGS = { min_credits: 30, goal_credits: 35, display_name: null };
+const DEFAULT_SETTINGS = { min_credits: 30, goal_credits: 35, display_name: null, student_number: null };
 
 // ── Remote store (Node API + Supabase auth) ────────────────────
 async function api(path, options = {}) {
